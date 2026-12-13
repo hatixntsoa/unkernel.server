@@ -1,0 +1,24 @@
+/* Terminal colors only */
+:root, [data-scheme="winux-dark"] {
+  --term-background: #0d1117; --term-foreground: #c9d1d9; --term-cursor: #575757; --term-selection: #424242;
+  --term-black: #080808; --term-red: #c50f1f; --term-green: #1bf00f; --term-yellow: #b0b0b0;
+  --term-blue: #4493f8; --term-purple: #ff54ff; --term-cyan: #3a96dd; --term-white: #b2b2b2;
+  --term-bright-black: #878787; --term-bright-red: #e74856; --term-bright-green: #17d10d; --term-bright-yellow: #b0b0b0;
+  --term-bright-blue: #4493f8; --term-bright-purple: #b4009e; --term-bright-cyan: #3a96dd; --term-bright-white: #f2f2f2;
+}
+
+[data-scheme="winux-light"] {
+  --term-background: #ffffff; --term-foreground: #464744; --term-cursor: #a1a1a1; --term-selection: #d6d6d6;
+  --term-black: #000000; --term-red: #cc0000; --term-green: #4e9a06; --term-yellow: #c9a400;
+  --term-blue: #1975c5; --term-purple: #75507b; --term-cyan: #06989a; --term-white: #d5d9d2;
+  --term-bright-black: #555753; --term-bright-red: #ef2929; --term-bright-green: #4e9a06; --term-bright-yellow: #c9a400;
+  --term-bright-blue: #1975c5; --term-bright-purple: #ad7fa8; --term-bright-cyan: #06989a; --term-bright-white: #ffffff;
+}
+
+[data-scheme="campbell"] {
+  --term-background: #0c0c0c; --term-foreground: #cccccc; --term-cursor: #ffffff; --term-selection: #424242;
+  --term-black: #0c0c0c; --term-red: #c50f1f; --term-green: #13a10e; --term-yellow: #c19c00;
+  --term-blue: #0037da; --term-purple: #881798; --term-cyan: #3a96dd; --term-white: #cccccc;
+  --term-bright-black: #767676; --term-bright-red: #e74856; --term-bright-green: #16c60c; --term-bright-yellow: #f9f1a5;
+  --term-bright-blue: #3b78ff; --term-bright-purple: #b4009e; --term-bright-cyan: #61d6d6; --term-bright-white: #f2f2f2;
+}

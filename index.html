@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-scheme="winux-dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="description" content="A live Linux server that boots with no server, right inside your browser tab." />
+  <title>Unkernel Server</title>
+  <link rel="icon" href="assets/icons/favicon.ico" sizes="any" />
+
+  <!-- Apply the saved theme before the first paint (no flash for light mode). -->
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("unkernel.hatixntsoa.me:settings:v1") || "{}");
+      var t = s.theme === "light" || s.theme === "dark" ? s.theme
+        : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+      document.documentElement.dataset.scheme =
+        ["winux-dark", "winux-light", "campbell"].includes(s.colorScheme) ? s.colorScheme : (t === "light" ? "winux-light" : "winux-dark");
+    } catch (e) {}
+  </script>
+
+  <link rel="preload" href="assets/fonts/FiraCodeNerdFont-Retina.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="vendor/xterm/xterm.css" />
+  <link rel="stylesheet" href="styles/style.css" />
+  <link rel="stylesheet" href="styles/tabs.css" />
+  <link rel="stylesheet" href="styles/settings.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="titlebar">
+      <div id="tabs" role="tablist" aria-label="Terminal tabs"></div>
+
+      <div id="newtab-group">
+        <button id="new-tab" class="icon-btn" type="button" aria-label="New tab" title="New tab (Alt+Shift+T)"></button>
+        <button id="tab-menu" class="icon-btn" type="button" aria-label="Open a new tab menu" aria-haspopup="menu" aria-expanded="false" title="Open a new tab menu"></button>
+      </div>
+
+      <div class="spacer"></div>
+    </header>
+
+    <main id="panes">
+      <div id="empty" hidden>
+        <div>No tabs open. Pick a machine to boot:</div>
+        <div class="choices"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="menu" role="menu" hidden></div>
+
+  <dialog id="about">
+    <h2>Unkernel Server</h2>
+    <p>A live Linux server that boots with no server, right inside your browser tab. It is a real Linux kernel compiled to WebAssembly, running with <a href="https://github.com/pithings/unkernel" target="_blank" rel="noreferrer">Unkernel</a>.</p>
+    <p>Everything runs on your device and nothing you type is sent anywhere. Each machine starts fresh: files are gone when you reload the page.</p>
+    <p>Source: <a href="https://github.com/hatixntsoa/unkernel.server" target="_blank" rel="noreferrer">hatixntsoa/unkernel.server</a>. The kernel and the Alpine and Debian images keep their own licenses, listed in Unkernel's <a href="https://github.com/pithings/unkernel/blob/main/THIRD-PARTY.md" target="_blank" rel="noreferrer">THIRD-PARTY.md</a>.</p>
+    <div class="actions"><button class="btn" type="button" id="about-close">Close</button></div>
+  </dialog>
+
+  <script src="vendor/xterm/xterm.js"></script>
+  <script src="vendor/xterm/addon-fit.js"></script>
+  <script type="module" src="scripts/main.js"></script>
+</body>
+</html>

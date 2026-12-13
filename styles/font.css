@@ -1,0 +1,19 @@
+/* Fonts: the terminal font is bundled, the UI uses the system font stack. */
+
+@font-face {
+  font-family: "Fira Code Nerd Font";
+  src: url("../assets/fonts/FiraCodeNerdFont-Retina.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Used by the interface (tabs, menus, settings). */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Fallback stack behind the terminal font chosen in Settings. */
+  --font-terminal: "Fira Code Nerd Font", ui-monospace, "Cascadia Code",
+    Consolas, monospace;
+}

@@ -1,0 +1,112 @@
+#titlebar { border-bottom: 0; }
+#titlebar, #about { zoom: var(--ui-zoom, 1); }
+.menu-item { zoom: var(--ui-zoom, 1); }
+
+/* tabs fit their title, and shrink once together they reach 70% */
+/* fixed width, shrink when crowded, then scroll (the scrollbar is already hidden) */
+#tabs { flex: 0 1 auto; max-width: none; }
+.tab { flex: 0 1 auto; width: 150px; min-width: 50px; max-width: none; }
+.tab { background: var(--tab-bg); }
+.tab:hover { background: var(--tab-hover-bg); }
+.tab.active, .tab.active:hover { background: var(--term-background); }
+
+#newtab-group { align-self: flex-end; height: var(--tab-h); gap: 2px; }
+#newtab-group .icon-btn { width: 30px; height: 30px; }
+#newtab-group .icon-btn:hover,
+#newtab-group .icon-btn[aria-expanded="true"] { background: var(--term-background); }
+
+/* keep hidden terminals laid out, so their scroll position survives */
+.pane[hidden] { display: block !important; visibility: hidden; }
+
+.terminal-host .xterm { padding: var(--term-pad, 8px) 0 var(--term-pad-bottom, 12px) var(--term-pad, 8px); }
+[data-scrollbar="hidden"] .xterm-viewport { scrollbar-width: none; }
+[data-scrollbar="hidden"] .xterm-viewport::-webkit-scrollbar { display: none; }
+
+/* ---------- Windows Terminal look ---------- */
+#titlebar { padding-left: 0; gap: 0; }
+#tabs { padding: 0 8px; gap: 1px; }   /* 8px = room for the curved base */
+
+.tab { touch-action: pan-x; -webkit-touch-callout: none; }
+.tab.active { z-index: 1; }
+.tab.dragging { z-index: 2; }
+
+/* separator between tabs: 50% of the tab height */
+.tab:not(.active)::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: 25%;
+  width: 1px;
+  height: 50%;
+  background: var(--border-color);
+}
+
+/* hide it around the active or hovered tab */
+.tab:not(.active):hover::after,
+.tab:not(.active):has(+ .tab.active)::after,
+.tab:not(.active):has(+ .tab:hover)::after { display: none; }
+
+/* curved base of the active tab */
+.tab.active::before,
+.tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+.tab.active::before {
+  left: -8px;
+  background: radial-gradient(circle at 0 0, transparent 7.5px, var(--term-background) 8px);
+}
+.tab.active::after {
+  right: -8px;
+  background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--term-background) 8px);
+}
+
+/* + and dropdown: one split button, like Windows Terminal */
+#newtab-group {
+  align-self: center;
+  height: calc(var(--tab-h) * 0.7);
+  margin-left: 0;
+  gap: 0;
+  border-radius: 6px;
+  overflow: hidden;   /* clips each half to the rounded corners */
+}
+#newtab-group .icon-btn { width: 34px; height: 100%; border-radius: 0; }
+#newtab-group .icon-btn:hover,
+#newtab-group .icon-btn[aria-expanded="true"] { background: var(--btn-hover-bg); }
+#newtab-group .icon-btn:active { background: var(--btn-active-bg); }
+
+/* divider between the two halves, full height of the button */
+#tab-menu { position: relative; }
+#tab-menu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0.5px;
+  background: var(--border-color);
+}
+
+/* ---------- Windows 11 motion ---------- */
+:root { --ease-win: cubic-bezier(0.1, 0.9, 0.2, 1); }
+
+/* hover colors fade */
+.tab:not(.active), #newtab-group .icon-btn, .tab-close, .menu-item, .choice {
+  transition: background-color 167ms linear, color 167ms linear, opacity 167ms linear;
+}
+
+/* dropdown slides down */
+#menu { animation: menu-in 250ms var(--ease-win); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #menu { animation: none; }
+  .tab:not(.active), #newtab-group .icon-btn, .tab-close, .menu-item, .choice { transition: none; }
+}
+
+/* one size for +, dropdown and close */
+.icon-btn svg, #tab-menu svg, .tab-close svg { width: 16px; height: 16px; }

@@ -1,0 +1,4 @@
+[
+  { "id": "debian", "name": "Debian", "image": "./distros/debian.erofs", "minMemoryMiB": 512, "icon": "assets/icons/debian.svg" },
+  { "id": "alpine", "name": "Alpine", "image": "./distros/alpine.erofs", "minMemoryMiB": 128, "icon": "assets/icons/alpine.svg" }
+]

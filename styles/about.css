@@ -1,0 +1,27 @@
+#about { width: min(440px, calc(100vw - 32px)); padding: 0; overflow: auto; background: var(--menu-bg); color: var(--primary-color); border: 1px solid var(--menu-border); border-radius: 12px; box-shadow: 0 24px 64px var(--box-shadow-color); }
+#about::backdrop { background: var(--backdrop-color); backdrop-filter: blur(4px); }
+#about[open] { animation: about-in 0.16s ease-out; }
+@keyframes about-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+#about header { display: flex; align-items: center; gap: 14px; padding: 20px 20px 18px; border-bottom: 1px solid var(--border-color); }
+#about h2 { margin: 0; font-size: 17px; font-weight: 600; }
+#about header p { margin: 2px 0 0; color: var(--muted-color); font-size: 13px; }
+.about-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--accent); color: #fff; font: 700 17px var(--font-terminal); }
+#about-close { align-self: flex-start; width: 30px; height: 30px; margin-left: auto; padding: 0; background: none; border: 0; border-radius: 6px; color: var(--muted-color); cursor: pointer; }
+#about-close:hover { background: var(--btn-hover-bg); color: var(--primary-color); }
+
+#about ul { display: grid; gap: 14px; margin: 0; padding: 18px 20px; list-style: none; }
+#about li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid var(--accent); }
+#about li strong { font-size: 13px; font-weight: 600; }
+#about li span { color: var(--muted-color); font-size: 13px; line-height: 1.45; }
+
+.about-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 18px; }
+.about-links a { flex: 1; padding: 9px 12px; border: 1px solid var(--input-border); border-radius: 6px; color: var(--primary-color); text-align: center; text-decoration: none; white-space: nowrap; }
+.about-links a:hover { background: var(--btn-hover-bg); }
+.about-links .primary, .about-links .primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.about-links .primary:hover { filter: brightness(1.1); }
+
+#about footer { padding: 12px 20px; border-top: 1px solid var(--border-color); color: var(--muted-color); font-size: 12px; }
+#about footer a { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) { #about[open] { animation: none; } }

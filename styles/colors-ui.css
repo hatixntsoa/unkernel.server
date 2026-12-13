@@ -1,0 +1,54 @@
+/* Interface colors only */
+:root {
+  --primary-color: #c9d1d9;
+  --muted-color: #8b949e;
+  --page-bg: #000000;
+  --titlebar-bg: #010409;
+  --content-color: #0d1117;
+  --card-bg: #161b22;
+  --border-color: #30363d;
+  --tab-bg: #010409;
+  --tab-hover-bg: #191c1f;
+  --tab-close-hover-bg: rgba(255, 255, 255, 0.14);
+  --btn-hover-bg: #262c36;
+  --btn-active-bg: #30363d;
+  --menu-bg: #1c2128;
+  --menu-hover-bg: #2d333b;
+  --menu-border: #3d444d;
+  --box-shadow-color: rgba(0, 0, 0, 0.6);
+  --backdrop-color: rgba(0, 0, 0, 0.6);
+  --input-bg: #0d1117;
+  --input-border: #3d444d;
+  --accent: #4493f8;
+  --danger: #e74856;
+  --scroll-bg: #333333;
+  --scroll-handle: #555555;
+  --handle-hover: #777777;
+}
+
+:root[data-theme="light"] {
+  --primary-color: #24292f;
+  --muted-color: #57606a;
+  --page-bg: #ffffff;
+  --titlebar-bg: #d8dce2;
+  --content-color: #ffffff;
+  --card-bg: #f6f8fa;
+  --border-color: #c5cad3;
+  --tab-bg: #d8dce2;
+  --tab-hover-bg: #f6f6f6;
+  --tab-close-hover-bg: rgba(0, 0, 0, 0.1);
+  --btn-hover-bg: #cdd2da;
+  --btn-active-bg: #bfc5ce;
+  --menu-bg: #f7f8fa;
+  --menu-hover-bg: #e4e7ec;
+  --menu-border: #c5cad3;
+  --box-shadow-color: rgba(0, 0, 0, 0.25);
+  --backdrop-color: rgba(0, 0, 0, 0.35);
+  --input-bg: #ffffff;
+  --input-border: #b6bcc6;
+  --accent: #1975c5;
+  --danger: #cc0000;
+  --scroll-bg: #e4e4e4;
+  --scroll-handle: #b5b5b5;
+  --handle-hover: #8f8f8f;
+}
