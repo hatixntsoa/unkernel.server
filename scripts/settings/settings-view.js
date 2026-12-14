@@ -136,6 +136,7 @@ export function buildSettingsView() {
     Actions: () => [
       ["New tab", "Alt+Shift+T"], ["Close tab", "Alt+Shift+W"], ["Open a profile", "Alt+Shift+1 / 2"],
       ["Open settings", "Alt+,"], ["Zoom terminal", "Ctrl/Alt + / - / 0"],
+      ["Toggle fullscreen", "Alt+F"], ["Toggle fullscreen (touch)", "Triple tap"],
     ].map(([name, keys]) => row(name, "Keyboard shortcut", el("kbd", {}, keys))),
   };
 

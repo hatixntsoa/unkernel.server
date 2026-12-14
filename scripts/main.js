@@ -69,3 +69,29 @@ addEventListener("keydown", (e) => {
   e.stopPropagation();
   updateSettings({ fontSize: next });
 }, true);
+
+const toggleFullscreen = () => {
+  const request = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen?.();
+  request?.catch(() => {});
+};
+
+addEventListener("keydown", (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.code !== "KeyF") return;
+  e.preventDefault();
+  e.stopPropagation();
+  toggleFullscreen();
+}, true);
+
+// triple tap on the terminal (touch screens)
+let taps = 0;
+let lastTap = 0;
+addEventListener("pointerup", (e) => {
+  if (e.pointerType !== "touch" || !e.isPrimary || !e.target.closest?.(".terminal-host")) return;
+  taps = e.timeStamp - lastTap < 400 ? taps + 1 : 1;
+  lastTap = e.timeStamp;
+  if (taps < 3) return;
+  taps = 0;
+  toggleFullscreen();
+}, true);
