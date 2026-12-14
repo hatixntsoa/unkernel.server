@@ -8,7 +8,9 @@
 .tab { flex: 0 1 auto; width: 150px; min-width: 50px; max-width: none; }
 .tab { background: var(--tab-bg); }
 .tab:hover { background: var(--tab-hover-bg); }
-.tab.active, .tab.active:hover { background: var(--term-background); }
+.tab.active { --active-bg: var(--term-background); }
+.tab.active[data-kind="settings"] { --active-bg: var(--settings-bg); }
+.tab.active, .tab.active:hover { background: var(--active-bg); }
 
 #newtab-group { align-self: flex-end; height: var(--tab-h); gap: 2px; }
 #newtab-group .icon-btn { width: 30px; height: 30px; }
@@ -56,13 +58,15 @@
   height: 8px;
   pointer-events: none;
 }
+
 .tab.active::before {
   left: -8px;
-  background: radial-gradient(circle at 0 0, transparent 7.5px, var(--term-background) 8px);
+  background: radial-gradient(circle at 0 0, transparent 7.5px, var(--active-bg) 8px);
 }
+
 .tab.active::after {
   right: -8px;
-  background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--term-background) 8px);
+  background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--active-bg) 8px);
 }
 
 /* + and dropdown: one split button, like Windows Terminal */
@@ -87,7 +91,7 @@
   left: 0;
   top: 0;
   bottom: 0;
-  width: 0.5px;
+  width: 1px;
   background: var(--border-color);
 }
 

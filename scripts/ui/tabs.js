@@ -144,6 +144,7 @@ function makeDraggable(tab) {
 function register(tab, iconHtml) {
   tab.id = ++sequence;
   tab.node = el("div", { class: "tab", role: "tab", tabindex: "-1" });
+  tab.node.dataset.kind = tab.kind;
   tab.node.innerHTML =
     `<span class="tab-icon">${iconHtml}</span><span class="tab-title"></span>` +
     `<button class="tab-close" type="button" tabindex="-1" aria-label="Close tab">${icon("close")}</button>`;

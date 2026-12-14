@@ -25,3 +25,6 @@
 #about footer a { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) { #about[open] { animation: none; } }
+
+:root[data-theme="dark"] #about::backdrop { background: rgba(0, 0, 0, 0.7); }
+:root[data-theme="dark"] #about { border-color: #454545; }

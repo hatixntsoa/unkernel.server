@@ -140,13 +140,24 @@ export function buildSettingsView() {
   };
 
   const nav = el("nav", {});
+  const indicator = el("div", { class: "nav-indicator" });
+  nav.append(indicator);
+  function moveIndicator() {
+    const button = items[current];
+    if (!button?.offsetHeight) return;
+    indicator.style.height = `${button.offsetHeight - 24}px`;
+    indicator.style.transform = `translateY(${button.offsetTop + 12}px)`;
+  }
+  new ResizeObserver(moveIndicator).observe(nav);
   const column = el("div", { class: "column" });
   const page = el("div", { class: "page" }, column);
+  const heading = el("h1", {});
+  const content = el("div", { class: "settings-content" }, heading, page);
   const save = el("button", { type: "button", class: "save", onclick: () => {
     const changes = pending;
     pending = {};
     updateSettings(changes);
-  } }, "Save changes");
+  } }, "Save");
   const discard = el("button", { type: "button", onclick: () => {
     pending = {};
     show(current);
@@ -171,19 +182,28 @@ export function buildSettingsView() {
     const top = page.scrollTop;
     current = name;
     for (const [key, button] of Object.entries(items)) button.classList.toggle("on", key === name);
-    column.classList.toggle("enter", !same);
-    column.replaceChildren(el("h1", {}, name), ...PAGES[name]());
+    moveIndicator();
+    heading.textContent = name;
+    column.replaceChildren(...PAGES[name]());
+    if (!same && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      column.animate(
+        [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
+        { duration: 250, easing: "cubic-bezier(0.1, 0.9, 0.2, 1)" },
+      );
+    }
     page.scrollTop = same ? top : 0;
     refreshButtons();
   }
 
   for (const name of Object.keys(PAGES)) items[name] = navButton(name, name, () => show(name));
-  navButton("Reset", "Reset to defaults", () => {
+  const reset = navButton("Reset", "Reset to defaults", () => {
     pending = sanitize({});
     show(current);
-  }).classList.add("reset");
+  });
+  reset.classList.add("reset");
+  footer.prepend(reset);
 
-  const element = el("div", { class: "settings" }, nav, el("div", { class: "main" }, page, footer));
+  const element = el("div", { class: "settings" }, el("div", { class: "settings-body" }, nav, content), footer);
   const closeOutside = (event) => {
     for (const box of element.querySelectorAll("details[open]")) {
       if (!box.contains(event.target)) box.open = false;

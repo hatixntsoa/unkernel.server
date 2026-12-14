@@ -340,17 +340,13 @@ svg { display: block; }
   margin-top: 18px;
 }
 
-#about-close {
-  min-width: 96px;
-  padding: 8px 20px;
-  background: var(--accent);
-  color: #fff;
-  border: 0;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-}
+#about-close { padding: 8px 18px; border-radius: 5px; cursor: pointer; }
 
 #about-close:hover { filter: brightness(1.12); }
 #about-close:active { filter: brightness(0.92); }
 #about-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* UI text only, the terminal keeps its own font weight */
+#titlebar, #menu, #about, #empty, .settings { font-weight: 450; }
+
+.nav-indicator { position: absolute; z-index: 1; top: 0; left: 10px; width: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; transition: transform 250ms var(--ease-win); }
