@@ -6,6 +6,7 @@ import { buildSettingsView } from "../settings/settings-view.js";
 import { getSettings, onSettings } from "../settings/settings.js";
 import { fontStack, xtermTheme } from "./theme.js";
 import { $, el } from "../utils/util.js";
+import { applyModifiers, initMobile, isMobile } from "./mobile.js";
 
 const tabsEl = $("#tabs");
 const panesEl = $("#panes");
@@ -288,7 +289,10 @@ export async function openTerminalTab(distro) {
   (term.onWriteParsed ?? term.onRender).call(term, scheduleScan);
 
   tab.session = startSession(distro, term, { onClose: () => closeTab(tab.id) });
-  term.onData((data) => tab.session.input(data));
+  term.onData((data) => {
+    const out = applyModifiers(data);
+    if (out) tab.session.input(out);
+  });
   term.onResize(({ cols, rows }) => tab.session.resize(cols, rows));
   term.focus();
 }
@@ -329,8 +333,12 @@ export function initTabs() {
 
   new ResizeObserver(() => {
     const tab = active();
-    if (tab?.term) fit(tab);
+    if (!tab?.term) return;
+    fit(tab);
+    if (isMobile) tab.term.scrollToBottom();
   }).observe(panesEl);
+
+  initMobile(active);
 
   let target = 0;
   let lastWheel = 0;

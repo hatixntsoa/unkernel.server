@@ -22,3 +22,10 @@
   --term-bright-black: #767676; --term-bright-red: #e74856; --term-bright-green: #16c60c; --term-bright-yellow: #f9f1a5;
   --term-bright-blue: #3b78ff; --term-bright-purple: #b4009e; --term-bright-cyan: #61d6d6; --term-bright-white: #f2f2f2;
 }
+
+/* Extra keys row (touch): follows the active terminal scheme */
+:root {
+  --keys-bg: var(--term-background);
+  --keys-fg: var(--term-foreground);
+  --keys-active-bg: var(--term-selection);
+}

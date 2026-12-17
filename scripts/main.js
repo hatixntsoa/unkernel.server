@@ -1,10 +1,11 @@
-import { DISTROS } from "./config/config.js";
+import { BROWSER_FONT_SIZE, DISTROS } from "./config/config.js";
 import { getSettings, onSettings, updateSettings } from "./settings/settings.js";
 import { distroIcon, icon } from "./ui/icons.js";
 import { toggleMenu } from "./ui/menu.js";
 import { closeActiveTab, initTabs, openSettingsTab, openTerminalTab } from "./ui/tabs.js";
 import { applyTheme, systemDark } from "./ui/theme.js";
 import { $, el } from "./utils/util.js";
+import { isMobile } from "./ui/mobile.js";
 
 const openDefault = () =>
   openTerminalTab(DISTROS.find((d) => d.id === getSettings().defaultProfile) ?? DISTROS[0]);
@@ -56,6 +57,7 @@ addEventListener("keydown", (e) => {
 
 initTabs();
 openDefault();
+
 // Terminal zoom: Ctrl or Alt with + / - / 0
 addEventListener("keydown", (e) => {
   if (e.ctrlKey === e.altKey || e.metaKey) return; // exactly one of them (skips AltGr)
@@ -63,7 +65,7 @@ addEventListener("keydown", (e) => {
   let next;
   if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") next = size + 1;
   else if (e.key === "-" || e.code === "NumpadSubtract") next = size - 1;
-  else if (e.code === "Digit0" || e.code === "Numpad0") next = 16;
+    else if (e.code === "Digit0" || e.code === "Numpad0") next = BROWSER_FONT_SIZE;
   else return;
   e.preventDefault(); // stops the browser's own zoom
   e.stopPropagation();
@@ -84,14 +86,34 @@ addEventListener("keydown", (e) => {
   toggleFullscreen();
 }, true);
 
-// triple tap on the terminal (touch screens)
-let taps = 0;
-let lastTap = 0;
-addEventListener("pointerup", (e) => {
-  if (e.pointerType !== "touch" || !e.isPrimary || !e.target.closest?.(".terminal-host")) return;
-  taps = e.timeStamp - lastTap < 400 ? taps + 1 : 1;
-  lastTap = e.timeStamp;
-  if (taps < 3) return;
-  taps = 0;
-  toggleFullscreen();
-}, true);
+const zoomBy = (step) => updateSettings({ fontSize: getSettings().fontSize + step });
+const overTerminal = (e) => e.target.closest?.(".terminal-host");
+
+let wheelSum = 0;
+addEventListener("wheel", (e) => {
+  if (!(e.ctrlKey || e.altKey) || !overTerminal(e)) return;
+  e.preventDefault(); // stops the browser's page zoom
+  e.stopPropagation(); // and xterm's scrolling
+  const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  wheelSum += Math.max(-10, Math.min(10, delta)); // one mouse notch = one step
+  const steps = Math.trunc(wheelSum / 10);
+  if (!steps) return;
+  wheelSum -= steps * 10;
+  zoomBy(-steps);
+}, { capture: true, passive: false });
+
+// Safari on macOS reports pinches as gesture events instead
+if (!isMobile) {
+  let startSize = 0;
+  addEventListener("gesturestart", (e) => {
+    if (!overTerminal(e)) return;
+    e.preventDefault();
+    startSize = getSettings().fontSize;
+  }, true);
+  addEventListener("gesturechange", (e) => {
+    if (!startSize || !overTerminal(e)) return;
+    e.preventDefault();
+    zoomBy(Math.round(startSize * e.scale) - getSettings().fontSize);
+  }, true);
+  addEventListener("gestureend", () => (startSize = 0), true);
+}

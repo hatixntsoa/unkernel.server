@@ -1,5 +1,5 @@
 import { colorSchemes } from "./color-schemes.js";
-import { COLOR_SCHEMES, CURSOR_STYLES, DISTROS, FONT_SUGGESTIONS, LIMITS, TAB_TITLES } from "../config/config.js";
+import { COLOR_SCHEMES, CURSOR_STYLES, DISTROS, FONT_SUGGESTIONS, LIMITS, TAB_TITLES, BROWSER_FONT_SIZE } from "../config/config.js";
 import { getSettings, onSettings, sanitize, updateSettings } from "./settings.js";
 import { effectiveScheme } from "../ui/theme.js";
 import { el } from "../utils/util.js";
@@ -76,10 +76,16 @@ export function buildSettingsView() {
   }
 
   function number(key, [min, max], step) {
+    const auto = key === "fontSize" || key === "uiFontSize";
+    const shown = () => (auto && view()[key] === BROWSER_FONT_SIZE ? "" : view()[key]);
     const input = el("input", { class: "field", type: "number", min, max, step });
-    input.value = view()[key];
-    input.addEventListener("input", () => input.value !== "" && set(key, input.valueAsNumber));
-    input.addEventListener("change", () => (input.value = view()[key]));
+    if (auto) input.placeholder = `Browser default (${BROWSER_FONT_SIZE}px)`;
+    input.value = shown();
+    input.addEventListener("input", () => {
+      if (input.value !== "") set(key, input.valueAsNumber);
+      else if (auto) set(key, BROWSER_FONT_SIZE);
+    });
+    input.addEventListener("change", () => (input.value = shown()));
     return input;
   }
 
@@ -111,7 +117,7 @@ export function buildSettingsView() {
       row("Application theme", "Color of tabs, menus and settings",
         dropdown("theme", opts(["system", "Use browser theme"], ["light", "Light"], ["dark", "Dark"]))),
       row("Interface font", "Must be installed, except the bundled one", dropdown("uiFontFamily", opts(["", "System default"], ["Segoe UI", "Segoe UI"], ["Inter", "Inter"], ["Roboto", "Roboto"], ["Arial", "Arial"], ["Verdana", "Verdana"], ["Georgia", "Georgia"], ["Fira Code Nerd Font", "Fira Code Nerd Font"]))),
-      row("Interface font size", "Tabs, menus and settings", number("uiFontSize", [12, 20], 1)),
+      row("Interface font size", "Tabs, menus and settings", number("uiFontSize", [12, 32], 1)),
       row("Tab title", "What each tab displays", dropdown("tabTitle", TAB_TITLES)),
     ],
     "Color schemes": () => [colorSchemes(view, set, () => show(current))],
@@ -136,7 +142,7 @@ export function buildSettingsView() {
     Actions: () => [
       ["New tab", "Alt+Shift+T"], ["Close tab", "Alt+Shift+W"], ["Open a profile", "Alt+Shift+1 / 2"],
       ["Open settings", "Alt+,"], ["Zoom terminal", "Ctrl/Alt + / - / 0"],
-      ["Toggle fullscreen", "Alt+F"], ["Toggle fullscreen (touch)", "Triple tap"],
+      ["Toggle fullscreen", "Alt+F"],
     ].map(([name, keys]) => row(name, "Keyboard shortcut", el("kbd", {}, keys))),
   };
 

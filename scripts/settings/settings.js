@@ -2,14 +2,19 @@
 // Storage can be missing or throw (private windows), so every access is guarded.
 
 import {
-  COLOR_SCHEMES, CURSOR_STYLES, DEFAULT_SETTINGS, DISTROS, LIMITS, SETTINGS_KEY, TAB_TITLES,
+  COLOR_SCHEMES, CURSOR_STYLES, DEFAULT_SETTINGS, DISTROS, LIMITS, SETTINGS_KEY, TAB_TITLES, BROWSER_FONT_SIZE,
 } from "../config/config.js";
 
 const listeners = new Set();
 
 function read() {
   try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) ?? {};
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY)) ?? {};
+    if (raw.v !== 2) {
+      if (raw.fontSize === 16) delete raw.fontSize;
+      if (raw.uiFontSize === 17) delete raw.uiFontSize;
+    }
+    return raw;
   } catch {
     return {};
   }
@@ -17,7 +22,12 @@ function read() {
 
 function write() {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(state));
+    const out = { ...state, v: 2 };
+    // not stored while equal to the browser's size, so it keeps following it
+    for (const key of ["fontSize", "uiFontSize"]) {
+      if (out[key] === BROWSER_FONT_SIZE) delete out[key];
+    }
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(out));
   } catch {
     /* not persisted, still works for this visit */
   }
@@ -38,7 +48,7 @@ function sanitize(raw) {
     padding: Math.round(num(raw.padding, [0, 32], 8)),
     scrollbar: raw.scrollbar === "visible" ? "visible" : "hidden",
     copyOnSelect: raw.copyOnSelect === true,
-    uiFontSize: Math.round(num(raw.uiFontSize, [12, 20], 17)),
+    uiFontSize: Math.round(num(raw.uiFontSize, [12, 32], BROWSER_FONT_SIZE)),
     paddingBottom: Math.round(num(raw.paddingBottom, [0, 80], 12)),
     schemeColors: raw.schemeColors && typeof raw.schemeColors === "object" ? raw.schemeColors : {},
     uiFontFamily: typeof raw.uiFontFamily === "string" ? raw.uiFontFamily : "",

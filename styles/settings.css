@@ -58,12 +58,38 @@
 .color input { width: 34px; height: 26px; padding: 0; background: none; border: 0; cursor: pointer; }
 .scheme-reset { margin-top: 12px; }
 
-@media (max-width: 800px) {
-  .settings nav { width: 56px; }
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .settings nav { width: 56px; padding: 16px 6px; }
+  .settings nav button { justify-content: center; gap: 0; padding: 11px 0; }
+  .settings nav .nav-indicator { left: 6px; }
   .settings nav span, .settings footer .reset span { display: none; }
   .page { padding: 2px 12px 260px; }
   .settings footer { padding: 12px 10px; }
-  .settings footer .reset { width: 36px; padding: 9px; }
+  .settings footer .reset { justify-content: center; gap: 0; width: 36px; padding: 9px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) { .settings-body, .options { animation: none !important; } .nav-indicator { transition: none; } }
+
+/* every settings text follows the interface font size (browser default) */
+.settings-content > h1, .column h2, .card small, .card kbd { font-size: 1em; }
+.settings footer { background: var(--settings-bg); }
+
+@media (max-width: 800px), (pointer: coarse) {
+  .settings-body { overflow: clip; }
+  .settings-content { min-height: 0; }
+  .settings-content > h1 { padding: 10px 12px 8px; }
+  /* the old 260px could not shrink, which pushed the page under the footer */
+  .page { padding-bottom: 24px; }
+  .settings footer { padding-top: 8px; padding-bottom: 8px; }
+
+  /* color schemes: swatches on top, name below on one line */
+  .schemes { align-items: stretch; }
+  .scheme { flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
+  .swatches { grid-template-columns: repeat(8, minmax(0, 16px)); }
+
+  /* long dropdown labels wrap */
+  .card .text, .card .dropdown, .card .field { min-width: 0; max-width: 100%; }
+  .dropdown summary { height: auto; min-height: 34px; padding-top: 6px; padding-bottom: 6px; white-space: normal; text-align: left; }
+  .options { width: 100%; }
+  .options button { white-space: normal; }
+}

@@ -114,3 +114,30 @@
 
 /* one size for +, dropdown and close */
 .icon-btn svg, #tab-menu svg, .tab-close svg { width: 16px; height: 16px; }
+
+/* ---------- narrow tabs: centered icon, close button on top of it ---------- */
+.tab { container-type: inline-size; }
+
+@container (max-width: 62px) {
+  .tab-title { display: none; }
+  .tab-icon, .tab-close {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .tab .tab-close,
+  .tab.active .tab-close,
+  .tab:focus-within .tab-close { opacity: 0; visibility: hidden; }
+
+  @media (hover: hover) {
+    .tab:hover .tab-close { opacity: 1; visibility: visible; background: linear-gradient(var(--tab-close-hover-bg), var(--tab-close-hover-bg)), var(--active-bg, var(--tab-hover-bg)); }
+    .tab:hover .tab-icon { opacity: 0.2; }
+  }
+  /* touch: only the active tab, after a delay so the first tap can't close it */
+  @media (hover: none) {
+    .tab.active .tab-close { opacity: 1; visibility: visible; transition: visibility 0s 0.4s, opacity 0s 0.4s; }
+    .tab.active .tab-icon { opacity: 0.2; transition: opacity 0s 0.4s; }
+    .tab.active .tab-close { background: var(--active-bg); }
+  }
+}

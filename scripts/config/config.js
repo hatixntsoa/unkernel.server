@@ -8,13 +8,23 @@ export const DISTROS = await (await fetch(new URL("./machines.json", import.meta
 
 export const SETTINGS_KEY = "unkernel.hatixntsoa.me:settings:v1";
 
+// The browser's own default text size (usually 16, follows the user's browser setting).
+export const BROWSER_FONT_SIZE = (() => {
+  const probe = document.createElement("span");
+  probe.style.cssText = "font: medium sans-serif; position: absolute; visibility: hidden";
+  document.documentElement.append(probe);
+  const size = Math.round(parseFloat(getComputedStyle(probe).fontSize)) || 16;
+  probe.remove();
+  return size;
+})();
+
 export const DEFAULT_SETTINGS = {
   defaultProfile: "debian",
   theme: "system",
   colorScheme: "auto", // "auto" (follow the theme) | "winux-dark" | "winux-light"
   tabTitle: "path", // "path" | "distro" | "distro-number"
   fontFamily: "Fira Code Nerd Font",
-  fontSize: 16,
+  fontSize: BROWSER_FONT_SIZE,
   lineHeight: 1.1,
   cursorStyle: "block", // "bar" | "block" | "underline"
   cursorBlink: true,

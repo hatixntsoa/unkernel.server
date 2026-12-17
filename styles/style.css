@@ -18,7 +18,7 @@ body {
   background: var(--page-bg);
   color: var(--primary-color);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 1em;
 }
 
 button {
@@ -108,7 +108,7 @@ svg { display: block; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 1em;
 }
 
 .tab-close {
@@ -233,7 +233,7 @@ svg { display: block; }
 
 .mi-key {
   color: var(--muted-color);
-  font-size: 12px;
+  font-size: 1em;
 }
 
 .menu-sep {
@@ -323,7 +323,7 @@ svg { display: block; }
 
 #about h2 {
   margin: 0 0 10px;
-  font-size: 18px;
+  font-size: 1em;
 }
 
 #about p {
@@ -350,3 +350,35 @@ svg { display: block; }
 #titlebar, #menu, #about, #empty, .settings { font-weight: 450; }
 
 .nav-indicator { position: absolute; z-index: 1; top: 0; left: 10px; width: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; transition: transform 250ms var(--ease-win); }
+
+/* ---------- Touch devices ---------- */
+.mobile, .mobile body { overscroll-behavior: none; }
+.mobile #app {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vv-top, 0px);
+  height: var(--vv-height, 100%);
+}
+.mobile .terminal-host { touch-action: none; }
+.mobile .terminal-host .xterm-screen { will-change: transform; }
+
+#keybar {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: var(--keys-bg);
+  color: var(--keys-fg);
+  zoom: var(--ui-zoom, 1);
+  user-select: none;
+}
+#keybar button {
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  touch-action: manipulation;
+}
+#keybar button:active,
+#keybar button.on { background: var(--keys-active-bg); }
