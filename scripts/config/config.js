@@ -33,14 +33,14 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const COLOR_SCHEMES = [
-  { id: "auto", name: "Match the theme (Winux Dark, Winux Light)" },
+  { id: "auto", name: "Match the theme" },
   { id: "winux-dark", name: "Winux Dark" },
   { id: "winux-light", name: "Winux Light" },
   { id: "campbell", name: "Campbell" },
 ];
 
 export const TAB_TITLES = [
-  { id: "path", name: "Working directory (path, with an ellipsis if long)" },
+  { id: "path", name: "Working directory" },
   { id: "distro", name: "Distro name" },
   { id: "distro-number", name: "Distro name with a number" },
 ];
