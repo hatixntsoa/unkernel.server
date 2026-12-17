@@ -67,28 +67,96 @@ function sequence(key, term) {
   return (term.modes.applicationCursorKeysMode ? "\x1bO" : "\x1b[") + key;
 }
 
+// second option shown when a key is held
+const HOLD = { "/": "\\", "-": "+", H: "~" };
+const TYPED = ["/", "-", "\\", "+", "~"]; // sent as characters, not key codes
+const HAPTIC_MS = 4;
+
 function initKeybar(getTab) {
   const bar = el("div", { id: "keybar" });
+  const bubble = el("div", { id: "key-bubble" });
+  bubble.hidden = true;
+
+  function send(key) {
+    if (key === "ctrl" || key === "alt") return setMod(key, !mods[key]);
+    const tab = getTab();
+    if (!tab?.term) return;
+    const out = TYPED.includes(key) ? applyModifiers(key) : sequence(key, tab.term);
+    clearMods();
+    if (!out) return; // an app shortcut took it
+    tab.session?.input(out);
+    tab.term.scrollToBottom();
+  }
+
+  function showBubble(button, labels) {
+    bubble.replaceChildren(...labels.map((text) => el("span", {}, text)));
+    bubble.hidden = false;
+    const rect = button.getBoundingClientRect();
+    const width = bubble.offsetWidth;
+    const left = rect.left + rect.width / 2 - width / 2;
+    bubble.style.left = `${Math.max(4, Math.min(left, innerWidth - width - 4))}px`;
+    bubble.style.top = `${rect.top - bubble.offsetHeight - 6}px`;
+  }
+
+  const pick = (index) =>
+    [...bubble.children].forEach((node, i) => node.classList.toggle("picked", i === index));
+
   for (const [label, key] of KEYS) {
     const button = el("button", { type: "button", tabindex: "-1" }, label);
-    // keeps focus on the terminal, so the keyboard stays open
-    button.addEventListener("pointerdown", (e) => e.preventDefault());
-    button.addEventListener("click", () => {
-      navigator.vibrate?.(5); // haptic tick, in milliseconds
-      if (key === "ctrl" || key === "alt") return setMod(key, !mods[key]);
-      const tab = getTab();
-      if (!tab?.term) return;
-      const typed = key === "/" || key === "-";
-      const out = typed ? applyModifiers(key) : sequence(key, tab.term);
-      clearMods();
-      if (!out) return; // an app shortcut took it, such as Ctrl + - to zoom out
-      tab.session?.input(out);
-      tab.term.scrollToBottom();
+    const alt = HOLD[key];
+    let timer = 0;
+    let flashTimer = 0;
+    let startX = 0;
+    let chosen = null; // null while no finger is down
+
+    const end = () => {
+      clearTimeout(timer);
+      bubble.hidden = true;
+      chosen = null;
+    };
+
+    button.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); // keeps focus on the terminal, so the keyboard stays open
+      navigator.vibrate?.(HAPTIC_MS);
+      startX = e.clientX;
+      chosen = key;
+      if (!alt) {
+        // no second option: flash the key instead of showing a bubble
+        button.classList.add("flash");
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => button.classList.remove("flash"), 10);
+        return;
+      }
+      showBubble(button, [label]);
+      timer = setTimeout(() => {
+        chosen = alt;
+        showBubble(button, [label, alt]);
+        pick(1);
+        navigator.vibrate?.(HAPTIC_MS);
+      }, 400);
     });
+
+    // while holding: slide left for the first option, back right for the second
+    button.addEventListener("pointermove", (e) => {
+      if (!alt || chosen === null || bubble.children.length < 2) return;
+      const first = e.clientX < startX - 10;
+      chosen = first ? key : alt;
+      pick(first ? 0 : 1);
+    });
+
+    button.addEventListener("pointerup", () => {
+      const value = chosen;
+      end();
+      if (value !== null) send(value);
+    });
+    button.addEventListener("pointercancel", end);
+    button.addEventListener("contextmenu", (e) => e.preventDefault());
+
     if (key === "ctrl" || key === "alt") modButtons[key] = button;
     bar.append(button);
   }
   $("#app").append(bar);
+  document.body.append(bubble);
 }
 
 /* Keeps the app exactly inside the area above the phone keyboard. */

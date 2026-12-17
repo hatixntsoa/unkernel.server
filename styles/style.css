@@ -399,7 +399,38 @@ svg { display: block; }
   padding: 0;
   background: transparent;
   border: 0;
-  touch-action: manipulation;
+  touch-action: none;
 }
-#keybar button:active,
-#keybar button.on { background: var(--keys-active-bg); }
+
+#key-bubble {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--term-foreground) 18%, var(--term-background));
+  color: var(--term-foreground);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+  user-select: none;
+}
+
+#key-bubble span {
+  min-width: 44px;
+  padding: 10px 8px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 1.3em;
+}
+
+#key-bubble span.picked { background: var(--accent); color: #fff; }
+
+#keybar button.on,
+#keybar button.flash { background: var(--keys-active-bg); }
+
+/* no leftover highlight: only a flash or an armed Ctrl / Alt is lit */
+#keybar button:not(.flash) {
+  background: transparent !important;
+  outline: none !important;
+}
