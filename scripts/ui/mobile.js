@@ -54,8 +54,8 @@ export function applyModifiers(data) {
   return out;
 }
 const KEYS = [
-  ["Esc", "esc"], ["Tab", "tab"], ["Home", "H"], ["↑", "A"], ["End", "F"], ["PgUp", "5"],
-  ["Ctrl", "ctrl"], ["Alt", "alt"], ["←", "D"], ["↓", "B"], ["→", "C"], ["PgDn", "6"],
+  ["Esc", "esc"], ["/", "/"], ["—", "-"], ["Home", "H"], ["↑", "A"], ["End", "F"], ["PgUp", "5"],
+  ["Tab", "tab"], ["Ctrl", "ctrl"], ["Alt", "alt"], ["←", "D"], ["↓", "B"], ["→", "C"], ["PgDn", "6"],
 ];
 
 function sequence(key, term) {
@@ -74,12 +74,16 @@ function initKeybar(getTab) {
     // keeps focus on the terminal, so the keyboard stays open
     button.addEventListener("pointerdown", (e) => e.preventDefault());
     button.addEventListener("click", () => {
+      navigator.vibrate?.(5); // haptic tick, in milliseconds
       if (key === "ctrl" || key === "alt") return setMod(key, !mods[key]);
       const tab = getTab();
       if (!tab?.term) return;
-      tab.session?.input(sequence(key, tab.term));
-      tab.term.scrollToBottom();
+      const typed = key === "/" || key === "-";
+      const out = typed ? applyModifiers(key) : sequence(key, tab.term);
       clearMods();
+      if (!out) return; // an app shortcut took it, such as Ctrl + - to zoom out
+      tab.session?.input(out);
+      tab.term.scrollToBottom();
     });
     if (key === "ctrl" || key === "alt") modButtons[key] = button;
     bar.append(button);

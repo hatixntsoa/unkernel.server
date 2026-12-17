@@ -9,6 +9,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { -webkit-tap-highlight-color: transparent; }
 
 html,
 body {
@@ -366,10 +367,24 @@ svg { display: block; }
 .mobile .xterm-selection * { pointer-events: none; }
 .mobile .terminal-host .xterm-screen { will-change: transform; }
 
+.mobile .terminal-host .xterm::before,
+.mobile .terminal-host .xterm::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: var(--term-background);
+  pointer-events: none;
+}
+
+.mobile .terminal-host .xterm::before { top: 0; height: var(--term-pad, 8px); }
+.mobile .terminal-host .xterm::after { bottom: 0; height: var(--term-pad-bottom, 12px); }
+
 #keybar {
   flex: none;
   display: none;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   background: var(--keys-bg);
   color: var(--keys-fg);
   zoom: var(--ui-zoom, 1);
