@@ -361,17 +361,23 @@ svg { display: block; }
   height: var(--vv-height, 100%);
 }
 .mobile .terminal-host { touch-action: none; }
+.mobile .xterm-rows,
+.mobile .xterm-rows *,
+.mobile .xterm-selection * { pointer-events: none; }
 .mobile .terminal-host .xterm-screen { will-change: transform; }
 
 #keybar {
   flex: none;
-  display: grid;
+  display: none;
   grid-template-columns: repeat(6, 1fr);
   background: var(--keys-bg);
   color: var(--keys-fg);
   zoom: var(--ui-zoom, 1);
   user-select: none;
 }
+
+#app:has(.pane:not([hidden]) .terminal-host) #keybar { display: grid; }
+
 #keybar button {
   min-width: 0;
   height: 36px;

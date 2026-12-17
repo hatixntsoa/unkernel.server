@@ -15,7 +15,8 @@ export const BROWSER_FONT_SIZE = (() => {
   document.documentElement.append(probe);
   const size = Math.round(parseFloat(getComputedStyle(probe).fontSize)) || 16;
   probe.remove();
-  return size;
+  // phones get 3/4 of the browser size (16 -> 12); desktop is unchanged
+  return matchMedia("(pointer: coarse) and (hover: none)").matches ? Math.round(size * 0.75) : size;
 })();
 
 export const DEFAULT_SETTINGS = {

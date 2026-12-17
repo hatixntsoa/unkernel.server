@@ -68,7 +68,7 @@ function sequence(key, term) {
 }
 
 function initKeybar(getTab) {
-  const bar = el("div", { id: "keybar", hidden: true });
+  const bar = el("div", { id: "keybar" });
   for (const [label, key] of KEYS) {
     const button = el("button", { type: "button", tabindex: "-1" }, label);
     // keeps focus on the terminal, so the keyboard stays open
@@ -85,10 +85,6 @@ function initKeybar(getTab) {
     bar.append(button);
   }
   $("#app").append(bar);
-
-  const sync = () => (bar.hidden = !document.activeElement?.closest?.(".terminal-host"));
-  addEventListener("focusin", sync);
-  addEventListener("focusout", () => setTimeout(sync));
 }
 
 /* Keeps the app exactly inside the area above the phone keyboard. */
