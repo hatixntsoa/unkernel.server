@@ -434,3 +434,5 @@ svg { display: block; }
   background: transparent !important;
   outline: none !important;
 }
+
+.xterm .composition-view { display: none !important; }

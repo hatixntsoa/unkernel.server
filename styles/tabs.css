@@ -141,3 +141,9 @@
     .tab.active .tab-close { background: var(--active-bg); }
   }
 }
+
+/* active terminal tab: text, icon and buttons follow the terminal colors */
+.tab.active[data-kind="terminal"] {
+  --primary-color: var(--term-foreground);
+  --tab-close-hover-bg: color-mix(in srgb, var(--term-foreground) 16%, transparent);
+}

@@ -1,8 +1,8 @@
-import { BROWSER_FONT_SIZE, DISTROS } from "./config/config.js";
+import { DISTROS } from "./config/config.js";
 import { getSettings, onSettings, updateSettings } from "./settings/settings.js";
 import { distroIcon, icon } from "./ui/icons.js";
 import { toggleMenu } from "./ui/menu.js";
-import { closeActiveTab, initTabs, openSettingsTab, openTerminalTab } from "./ui/tabs.js";
+import { activeFontSize, closeActiveTab, copySelection, initTabs, openSettingsTab, openTerminalTab, zoomActive } from "./ui/tabs.js";
 import { applyTheme, systemDark } from "./ui/theme.js";
 import { $, el } from "./utils/util.js";
 import { isMobile } from "./ui/mobile.js";
@@ -61,24 +61,41 @@ openDefault();
 // Terminal zoom: Ctrl or Alt with + / - / 0
 addEventListener("keydown", (e) => {
   if (e.ctrlKey === e.altKey || e.metaKey) return; // exactly one of them (skips AltGr)
-  const size = getSettings().fontSize;
+  const size = activeFontSize() ?? NaN;
   let next;
   if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") next = size + 1;
   else if (e.key === "-" || e.code === "NumpadSubtract") next = size - 1;
-    else if (e.code === "Digit0" || e.code === "Numpad0") next = BROWSER_FONT_SIZE;
+  else if (e.code === "Digit0" || e.code === "Numpad0") next = null;
   else return;
   e.preventDefault(); // stops the browser's own zoom
   e.stopPropagation();
-  updateSettings({ fontSize: next });
+  zoomActive(next);
 }, true);
 
-const toggleFullscreen = () => {
-  const request = document.fullscreenElement
-    ? document.exitFullscreen()
-    : document.documentElement.requestFullscreen?.();
-  request?.catch(() => {});
+const toggleFullscreen = async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    await document.documentElement.requestFullscreen();
+    if (!navigator.keyboard?.lock) console.warn("Keyboard Lock is not supported in this browser");
+    else await navigator.keyboard.lock(["Escape", "F11"]);
+  } catch (error) {
+    console.warn("Fullscreen / keyboard lock failed:", error);
+  }
 };
 
+addEventListener("keydown", (e) => {
+  if (e.code === "F11" && document.fullscreenElement) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, true);
+
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement) navigator.keyboard?.unlock?.();
+});
 addEventListener("keydown", (e) => {
   if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.code !== "KeyF") return;
   e.preventDefault();
@@ -86,7 +103,7 @@ addEventListener("keydown", (e) => {
   toggleFullscreen();
 }, true);
 
-const zoomBy = (step) => updateSettings({ fontSize: getSettings().fontSize + step });
+const zoomBy = (step) => zoomActive((activeFontSize() ?? NaN) + step);
 const overTerminal = (e) => e.target.closest?.(".terminal-host");
 
 let wheelSum = 0;
@@ -108,12 +125,19 @@ if (!isMobile) {
   addEventListener("gesturestart", (e) => {
     if (!overTerminal(e)) return;
     e.preventDefault();
-    startSize = getSettings().fontSize;
+    startSize = activeFontSize() ?? 0;
   }, true);
   addEventListener("gesturechange", (e) => {
     if (!startSize || !overTerminal(e)) return;
     e.preventDefault();
-    zoomBy(Math.round(startSize * e.scale) - getSettings().fontSize);
+    zoomActive(Math.round(startSize * e.scale));
   }, true);
   addEventListener("gestureend", () => (startSize = 0), true);
 }
+
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey === e.altKey || e.metaKey || !e.shiftKey || e.code !== "KeyC") return;
+  e.preventDefault();
+  e.stopPropagation();
+  copySelection();
+}, true);

@@ -1,5 +1,4 @@
 // Touch devices: keyboard-aware layout, pinch zoom and the extra keys row.
-import { getSettings, updateSettings } from "../settings/settings.js";
 import { $, el } from "../utils/util.js";
 
 export const isMobile = matchMedia("(pointer: coarse) and (hover: none)").matches;
@@ -53,10 +52,6 @@ export function applyModifiers(data) {
   clearMods();
   return out;
 }
-const KEYS = [
-  ["Esc", "esc"], ["/", "/"], ["—", "-"], ["Home", "H"], ["↑", "A"], ["End", "F"], ["PgUp", "5"],
-  ["Tab", "tab"], ["Ctrl", "ctrl"], ["Alt", "alt"], ["←", "D"], ["↓", "B"], ["→", "C"], ["PgDn", "6"],
-];
 
 function sequence(key, term) {
   const m = 1 + (mods.alt ? 2 : 0) + (mods.ctrl ? 4 : 0);
@@ -67,92 +62,112 @@ function sequence(key, term) {
   return (term.modes.applicationCursorKeysMode ? "\x1bO" : "\x1b[") + key;
 }
 
-// second option shown when a key is held
-const HOLD = { "/": "\\", "-": "+", H: "~" };
-const TYPED = ["/", "-", "\\", "+", "~"]; // sent as characters, not key codes
+/* Every key is one entry:
+     label : text on the button
+     seq   : terminal key (Home, arrows...)   char : a typed character   mod : sticky Ctrl / Alt
+     alts  : extra characters offered when the key is held, as many as you like */
+const KEYS = [
+  { label: "Esc", seq: "esc" },
+  { label: "/", char: "/", alts: ["\\"] },
+  { label: "—", char: "-", alts: ["+"] },
+  { label: "Home", seq: "H", alts: ["~", "."] },
+  { label: "↑", seq: "A" },
+  { label: "End", seq: "F" },
+  { label: "PgUp", seq: "5" },
+  { label: "Tab", seq: "tab" },
+  { label: "Ctrl", mod: "ctrl" },
+  { label: "Alt", mod: "alt" },
+  { label: "←", seq: "D" },
+  { label: "↓", seq: "B" },
+  { label: "→", seq: "C" },
+  { label: "PgDn", seq: "6" },
+];
 const HAPTIC_MS = 4;
+const HOLD_MS = 400;
+const FLASH_MS = 60;
 
 function initKeybar(getTab) {
   const bar = el("div", { id: "keybar" });
   const bubble = el("div", { id: "key-bubble" });
   bubble.hidden = true;
 
-  function send(key) {
-    if (key === "ctrl" || key === "alt") return setMod(key, !mods[key]);
+  function send(entry, typed) {
+    if (entry.mod) return setMod(entry.mod, !mods[entry.mod]);
     const tab = getTab();
     if (!tab?.term) return;
-    const out = TYPED.includes(key) ? applyModifiers(key) : sequence(key, tab.term);
+    const char = typed ?? entry.char;
+    const out = char !== undefined ? applyModifiers(char) : sequence(entry.seq, tab.term);
     clearMods();
     if (!out) return; // an app shortcut took it
     tab.session?.input(out);
     tab.term.scrollToBottom();
   }
 
-  function showBubble(button, labels) {
+  // anchor = which option sits right above the finger
+  function showBubble(button, labels, anchor = 0) {
     bubble.replaceChildren(...labels.map((text) => el("span", {}, text)));
     bubble.hidden = false;
     const rect = button.getBoundingClientRect();
-    const width = bubble.offsetWidth;
-    const left = rect.left + rect.width / 2 - width / 2;
-    bubble.style.left = `${Math.max(4, Math.min(left, innerWidth - width - 4))}px`;
+    const span = bubble.children[anchor];
+    const left = rect.left + rect.width / 2 - (span.offsetLeft + span.offsetWidth / 2);
+    bubble.style.left = `${Math.max(4, Math.min(left, innerWidth - bubble.offsetWidth - 4))}px`;
     bubble.style.top = `${rect.top - bubble.offsetHeight - 6}px`;
   }
 
   const pick = (index) =>
     [...bubble.children].forEach((node, i) => node.classList.toggle("picked", i === index));
 
-  for (const [label, key] of KEYS) {
+  for (const entry of KEYS) {
+    const { label, alts } = entry;
     const button = el("button", { type: "button", tabindex: "-1" }, label);
-    const alt = HOLD[key];
-    let timer = 0;
+    let holdTimer = 0;
     let flashTimer = 0;
-    let startX = 0;
-    let chosen = null; // null while no finger is down
+    let choice = null; // 0 = the key itself, 1.. = alts, null = no finger down
 
     const end = () => {
-      clearTimeout(timer);
+      clearTimeout(holdTimer);
       bubble.hidden = true;
-      chosen = null;
+      choice = null;
     };
 
     button.addEventListener("pointerdown", (e) => {
       e.preventDefault(); // keeps focus on the terminal, so the keyboard stays open
       navigator.vibrate?.(HAPTIC_MS);
-      startX = e.clientX;
-      chosen = key;
-      if (!alt) {
-        // no second option: flash the key instead of showing a bubble
+      choice = 0;
+      if (!alts) {
         button.classList.add("flash");
         clearTimeout(flashTimer);
-        flashTimer = setTimeout(() => button.classList.remove("flash"), 10);
+        flashTimer = setTimeout(() => button.classList.remove("flash"), FLASH_MS);
         return;
       }
       showBubble(button, [label]);
-      timer = setTimeout(() => {
-        chosen = alt;
-        showBubble(button, [label, alt]);
+      holdTimer = setTimeout(() => {
+        choice = 1;
+        showBubble(button, [label, ...alts], 1);
         pick(1);
         navigator.vibrate?.(HAPTIC_MS);
-      }, 400);
+      }, HOLD_MS);
     });
 
-    // while holding: slide left for the first option, back right for the second
+    // while the options are open, the one under the finger is picked
     button.addEventListener("pointermove", (e) => {
-      if (!alt || chosen === null || bubble.children.length < 2) return;
-      const first = e.clientX < startX - 10;
-      chosen = first ? key : alt;
-      pick(first ? 0 : 1);
+      if (!alts || choice === null || bubble.children.length < 2) return;
+      const spans = [...bubble.children];
+      let index = spans.findIndex((span) => e.clientX < span.getBoundingClientRect().right);
+      if (index < 0) index = spans.length - 1;
+      choice = index;
+      pick(index);
     });
 
     button.addEventListener("pointerup", () => {
-      const value = chosen;
+      const picked = choice;
       end();
-      if (value !== null) send(value);
+      if (picked !== null) send(entry, picked > 0 ? alts[picked - 1] : undefined);
     });
     button.addEventListener("pointercancel", end);
     button.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    if (key === "ctrl" || key === "alt") modButtons[key] = button;
+    if (entry.mod) modButtons[entry.mod] = button;
     bar.append(button);
   }
   $("#app").append(bar);
@@ -178,7 +193,7 @@ function initViewport() {
   update();
 }
 
-function initPinch() {
+function initPinch(zoomActive, activeFontSize) {
   const panes = $("#panes");
   let startDistance = 0;
   let startSize = 0;
@@ -187,7 +202,8 @@ function initPinch() {
   panes.addEventListener("touchstart", (e) => {
     if (e.touches.length !== 2 || !e.target.closest(".terminal-host")) return;
     startDistance = distance(e.touches);
-    startSize = getSettings().fontSize;
+    startSize = activeFontSize();
+    if (!startSize) startDistance = 0; // not a terminal tab
     e.stopPropagation();
   }, { capture: true, passive: true });
 
@@ -196,7 +212,7 @@ function initPinch() {
     e.preventDefault();
     e.stopPropagation(); // stops xterm from scrolling while pinching
     const size = Math.round(startSize * (distance(e.touches) / startDistance));
-    if (size !== getSettings().fontSize) updateSettings({ fontSize: size });
+    if (size !== activeFontSize()) zoomActive(size);
   }, { capture: true, passive: false });
 
   const end = (e) => e.touches.length < 2 && (startDistance = 0);
@@ -315,11 +331,11 @@ function initScroll(getTab) {
   on("touchcancel", release);
 }
 
-export function initMobile(getTab) {
+export function initMobile(getTab, zoomActive, activeFontSize) {
   if (!isMobile) return;
   document.documentElement.classList.add("mobile");
   initViewport();
   initKeybar(getTab);
-  initPinch();
+  initPinch(zoomActive, activeFontSize);
   initScroll(getTab);
 }

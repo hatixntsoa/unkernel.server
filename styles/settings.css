@@ -93,3 +93,6 @@
   .options { width: 100%; }
   .options button { white-space: normal; }
 }
+
+.options { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+.options button { padding: 10px 14px; }

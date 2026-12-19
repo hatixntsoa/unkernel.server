@@ -7,6 +7,7 @@ import { getSettings, onSettings } from "../settings/settings.js";
 import { fontStack, xtermTheme } from "./theme.js";
 import { $, el } from "../utils/util.js";
 import { applyModifiers, initMobile, isMobile } from "./mobile.js";
+import { LIMITS } from "../config/config.js";
 
 const tabsEl = $("#tabs");
 const panesEl = $("#panes");
@@ -18,6 +19,31 @@ let sequence = 0;
 
 const active = () => tabs.find((tab) => tab.id === activeId);
 const terminals = () => tabs.filter((tab) => tab.term);
+
+/* ---------- per-tab zoom (null = follow Settings) ---------- */
+
+const sizeOf = (tab, s = getSettings()) => tab.fontSize ?? s.fontSize;
+
+export const activeFontSize = () => {
+  const tab = active();
+  return tab?.term ? sizeOf(tab) : undefined;
+};
+
+/** A number sets this tab's size, null puts it back to the Settings size. */
+export function zoomActive(size) {
+  const tab = active();
+  if (!tab?.term) return;
+  if (size === null) tab.fontSize = null;
+  else if (Number.isFinite(size)) tab.fontSize = Math.min(LIMITS.fontSize[1], Math.max(LIMITS.fontSize[0], Math.round(size)));
+  else return;
+  tab.term.options.fontSize = sizeOf(tab);
+  fit(tab);
+}
+
+export function copySelection() {
+  const term = active()?.term;
+  if (term?.hasSelection()) navigator.clipboard?.writeText(term.getSelection()).catch(() => {});
+}
 
 /* ---------- fonts ---------- */
 
@@ -263,6 +289,25 @@ export async function openTerminalTab(distro) {
   const fitAddon = new window.FitAddon.FitAddon();
   term.loadAddon(fitAddon);
   term.open(host);
+  term.registerLinkProvider({
+    provideLinks(y, callback) {
+      const text = term.buffer.active.getLine(y - 1)?.translateToString(true);
+      if (!text) return callback(undefined);
+      const links = [];
+      for (const match of text.matchAll(/https?:\/\/[^\s<>"'`]+/g)) {
+        const url = match[0].replace(/[.,;:!?)\]}'"]+$/, "");
+        links.push({
+          text: url,
+          range: { start: { x: match.index + 1, y }, end: { x: match.index + url.length, y } },
+          activate: (event, uri) => {
+            if (!isMobile && !(event.ctrlKey || event.altKey)) return;
+            window.open(uri, "_blank", "noopener,noreferrer");
+          },
+        });
+      }
+      callback(links.length ? links : undefined);
+    },
+  });
   term.onSelectionChange(() => {
     if (getSettings().copyOnSelect && term.hasSelection()) {
       navigator.clipboard?.writeText(term.getSelection()).catch(() => {});
@@ -314,7 +359,7 @@ async function applySettings(s) {
   for (const tab of terminals()) {
     Object.assign(tab.term.options, {
       fontFamily: fontStack(s.fontFamily),
-      fontSize: s.fontSize,
+      fontSize: sizeOf(tab, s),
       fontWeight: s.fontWeight,
       lineHeight: s.lineHeight,
       cursorStyle: s.cursorStyle,
@@ -338,7 +383,7 @@ export function initTabs() {
     if (isMobile) tab.term.scrollToBottom();
   }).observe(panesEl);
 
-  initMobile(active);
+  initMobile(active, zoomActive, activeFontSize);
 
   let target = 0;
   let lastWheel = 0;
